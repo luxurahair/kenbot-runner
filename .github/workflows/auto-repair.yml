@@ -2,7 +2,8 @@ name: "Kenbot Safe Health Monitor"
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Une fois par heure (demande de Daniel, 30 déc. 2026) ; minute 7 pour éviter la cohue de l'heure juste.
+    - cron: '7 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
