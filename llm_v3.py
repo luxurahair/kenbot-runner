@@ -235,13 +235,13 @@ def generate_smart_text(
 
     try:
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-6-luna",
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": prompt},
             ],
             temperature=0.85,
-            max_tokens=1200,
+            extra_body={"reasoning_effort": "none", "max_completion_tokens": 1200},
         )
 
         text = response.choices[0].message.content.strip()
@@ -292,13 +292,13 @@ Mentionne ce qui rend CE véhicule spécial."""
 
     try:
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-6-luna",
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": prompt},
             ],
             temperature=0.9,
-            max_tokens=200,
+            extra_body={"reasoning_effort": "none", "max_completion_tokens": 200},
         )
         text = response.choices[0].message.content.strip()
         text = text.strip('"').strip("'")
