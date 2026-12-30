@@ -1,6 +1,6 @@
 # Kenbot Recovery V2 — operational contract
 
-The recovery runner is `monitoring/guarded_render_recovery.py`. It is connected to the existing 15-minute GitHub Actions monitor. The default is **disabled** until a trusted operator explicitly sets GitHub Actions repository variable `KENBOT_AUTOREPAIR_ENABLED=1` and configures the repository secret `RENDER_API_KEY`.
+The recovery runner is `monitoring/guarded_render_recovery.py`. It is connected to the existing hourly GitHub Action (every 15 minutes until 30 Dec 2026)s monitor. The default is **disabled** until a trusted operator explicitly sets GitHub Actions repository variable `KENBOT_AUTOREPAIR_ENABLED=1` and configures the repository secret `RENDER_API_KEY`.
 
 ## Narrow automatic action
 - Target **only** Render web service `kenbot-dashboard-api`, ID `srv-d7da02tckfvc73en2g9g`. Validate its Render service ID, type, name, repository and unsuspended status.
