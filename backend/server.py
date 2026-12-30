@@ -485,7 +485,7 @@ STYLE D'INTRO: {style}"""
             session_id=f"kenbot-gen-{stock}-{uuid.uuid4().hex[:8]}",
             system_message=system_msg,
         )
-        chat.with_model("openai", "gpt-4o")
+        chat.with_model("openai", "gpt-6-luna")
 
         response = await chat.send_message(UserMessage(text=user_prompt))
         text = response.strip().strip('"').strip("'")
@@ -515,7 +515,7 @@ STYLE D'INTRO: {style}"""
             "vin_specs": vin_specs,
             "chars": len(text),
             "style": style,
-            "model": "gpt-4o",
+            "model": "gpt-6-luna",
         }
     except Exception as e:
         import traceback
@@ -611,7 +611,7 @@ INFOS: {title} | {price_fmt} | {km_fmt} | {vtype}
             session_id=f"kenbot-sticker-{stock}-{uuid.uuid4().hex[:8]}",
             system_message=system_msg,
         )
-        chat.with_model("openai", "gpt-4o")
+        chat.with_model("openai", "gpt-6-luna")
         response = await chat.send_message(UserMessage(text=prompt))
 
         # Couper tout apres les hashtags
@@ -638,7 +638,7 @@ INFOS: {title} | {price_fmt} | {km_fmt} | {vtype}
             "intelligence": ctx,
             "chars": len(text),
             "is_sticker": True,
-            "model": "gpt-4o",
+            "model": "gpt-6-luna",
         }
     except Exception as e:
         import traceback
@@ -924,7 +924,7 @@ TYPE: {vtype} | TON: {tone} | STYLE: {style}
 Intro 3-4 phrases (SANS nom de vendeur) + corps structure avec PRIX OBLIGATOIRE bien visible + 418-222-3939"""
 
     chat = LlmChat(api_key=api_key, session_id=f"sim-{v.get('stock','')}-{uuid.uuid4().hex[:6]}", system_message=system_msg)
-    chat.with_model("openai", "gpt-4o")
+    chat.with_model("openai", "gpt-6-luna")
     return await chat.send_message(UserMessage(text=prompt))
 
 
@@ -946,7 +946,7 @@ async def _cockpit_humanize_sticker(api_key: str, sticker_text: str, v: Dict, ct
         prompt += f"\n\nSPECS VIN:\n{vin_specs_text}"
 
     chat = LlmChat(api_key=api_key, session_id=f"sim-stk-{v.get('stock','')}-{uuid.uuid4().hex[:6]}", system_message=system_msg)
-    chat.with_model("openai", "gpt-4o")
+    chat.with_model("openai", "gpt-6-luna")
     resp = await chat.send_message(UserMessage(text=prompt))
 
     # Couper après les hashtags
@@ -1203,7 +1203,7 @@ async def reprise_decode_vin(vin: str):
                     session_id=f"vin-trim-{vin[-6:]}",
                     system_message="Tu es un expert en decodage VIN automobile. Tu connais la structure des VINs par manufacturier (positions 4-8 = modele/moteur/trim). Reponds UNIQUEMENT avec le nom du trim exact, rien d'autre. Si tu n'es pas sur, donne ta meilleure estimation.",
                 )
-                chat.with_model("openai", "gpt-4o")
+                chat.with_model("openai", "gpt-6-luna")
                 prompt = f"VIN: {vin}\nMarque: {specs.get('make','')}\nModele: {specs.get('model','')}\nAnnee: {specs.get('year','')}\nTrims possibles (NHTSA): {trim_val}\nMoteur: {specs.get('engine_cylinders','')}cyl {specs.get('engine_displacement','')}L\nCarburant: {specs.get('fuel_type','')}\n\nQuel est le trim EXACT de ce VIN? Analyse les caracteres 4-8 du VIN pour determiner le trim precis. IMPORTANT: Pour les vehicules vendus au Canada, utilise les noms canadiens (ex: VW Canada = Trendline/Comfortline/Highline au lieu de S/SE/SEL). Le VIN commence par 3VW = Mexique pour marche nord-americain."
                 ai_trim = await chat.send_message(UserMessage(text=prompt))
                 ai_trim = ai_trim.strip().strip('"').strip("'")
@@ -1239,7 +1239,7 @@ async def reprise_scan_vin_photo(file: UploadFile = File(...)):
             session_id=f"vin-scan-{uuid.uuid4().hex[:8]}",
             system_message="Tu es un expert en identification de vehicules. Tu dois extraire le numero VIN (Vehicle Identification Number) depuis des photos. Le VIN fait toujours exactement 17 caracteres alphanumeriques (pas de I, O, Q). Reponds UNIQUEMENT avec le VIN de 17 caracteres, rien d'autre. Si tu ne peux pas lire le VIN, reponds 'ERREUR' suivi d'une courte explication.",
         )
-        chat.with_model("openai", "gpt-4o")
+        chat.with_model("openai", "gpt-6-luna")
 
         img = ImageContent(image_base64=b64)
         response = await chat.send_message(UserMessage(

@@ -910,13 +910,13 @@ def _humanize_sticker_text(
 
     try:
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-6-luna",
             messages=[
                 {"role": "system", "content": system_msg},
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.8,
-            max_tokens=2000,
+            extra_body={"reasoning_effort": "none", "max_completion_tokens": 2000},
         )
         text = response.choices[0].message.content.strip()
 

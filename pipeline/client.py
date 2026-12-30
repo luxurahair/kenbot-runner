@@ -26,14 +26,35 @@ def get_openai_client():
     return _client
 
 
+MODELE = "gpt-6-luna"
+# Retires de l'API OpenAI le 14 janvier 2027 : une variable d'environnement restee sur
+# l'un de ces noms ne doit pas casser le robot, on prend le remplacant officiel.
+RETIRES = ("gpt-4o", "gpt-4.1")
+
+
+def modele_valide(nom) -> str:
+    """Le nom demande, ou gpt-6-luna s'il est vide ou retire (gpt-4o, gpt-4o-mini, gpt-4.1...)."""
+    nom = (nom or "").strip()
+    return MODELE if not nom or nom.startswith(RETIRES) else nom
+
+
+def reglages(model: str, max_tokens: int) -> dict:
+    """Limite de jetons au format du modele. gpt-6 : effort de raisonnement `none`
+    (son defaut, `medium`, est plus lent, plus cher et refuse temperature/top_p) et
+    `max_completion_tokens`. Passe par extra_body : accepte par toute version du SDK."""
+    if model.startswith("gpt-6"):
+        return {"extra_body": {"reasoning_effort": "none", "max_completion_tokens": max_tokens}}
+    return {"max_tokens": max_tokens}
+
+
 def get_default_model() -> str:
     """Retourne le modele par defaut (configurable via env)."""
-    return os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    return modele_valide(os.getenv("OPENAI_MODEL"))
 
 
 def get_smart_model() -> str:
     """Retourne le modele pour llm_v3 (generation intelligente)."""
-    return os.getenv("OPENAI_SMART_MODEL", "gpt-4o")
+    return modele_valide(os.getenv("OPENAI_SMART_MODEL"))
 
 
 def chat_completion(
@@ -52,7 +73,7 @@ def chat_completion(
     if not client:
         return None
 
-    use_model = model or get_default_model()
+    use_model = modele_valide(model) if model else get_default_model()
 
     try:
         response = client.chat.completions.create(
@@ -61,9 +82,9 @@ def chat_completion(
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_message},
             ],
-            max_tokens=max_tokens,
             temperature=temperature,
             top_p=top_p,
+            **reglages(use_model, max_tokens),
         )
         return (response.choices[0].message.content or "").strip()
     except Exception as e:

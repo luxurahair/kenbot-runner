@@ -714,9 +714,9 @@ STYLE D'INTRO: {style}"""
 
         chat = AsyncOpenAI(api_key=api_key)
         _resp = await chat.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-6-luna",
             messages=[{"role": "system", "content": system_msg}, {"role": "user", "content": user_prompt}],
-            temperature=0.85, max_tokens=1500,
+            temperature=0.85, extra_body={"reasoning_effort": "none", "max_completion_tokens": 1500},
         )
         response = _resp.choices[0].message.content.strip()
         text = response.strip().strip('"').strip("'")
@@ -746,7 +746,7 @@ STYLE D'INTRO: {style}"""
             "vin_specs": vin_specs,
             "chars": len(text),
             "style": style,
-            "model": "gpt-4o",
+            "model": "gpt-6-luna",
         }
     except Exception as e:
         import traceback
@@ -836,9 +836,9 @@ INFOS: {title} | {price_fmt} | {km_fmt} | {vtype}
 
         chat = AsyncOpenAI(api_key=api_key)
         _resp = await chat.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-6-luna",
             messages=[{"role": "system", "content": system_msg}, {"role": "user", "content": prompt}],
-            temperature=0.8, max_tokens=2000,
+            temperature=0.8, extra_body={"reasoning_effort": "none", "max_completion_tokens": 2000},
         )
         response = _resp.choices[0].message.content.strip()
 
@@ -866,7 +866,7 @@ INFOS: {title} | {price_fmt} | {km_fmt} | {vtype}
             "intelligence": ctx,
             "chars": len(text),
             "is_sticker": True,
-            "model": "gpt-4o",
+            "model": "gpt-6-luna",
         }
     except Exception as e:
         import traceback
@@ -1153,9 +1153,9 @@ Intro 3-4 phrases + corps structure + Daniel Giroux 418-222-3939"""
 
     client = AsyncOpenAI(api_key=api_key)
     _resp = await client.chat.completions.create(
-        model="gpt-4o",
+        model="gpt-6-luna",
         messages=[{"role": "system", "content": system_msg}, {"role": "user", "content": prompt}],
-        temperature=0.85, max_tokens=1500,
+        temperature=0.85, extra_body={"reasoning_effort": "none", "max_completion_tokens": 1500},
     )
     return _resp.choices[0].message.content.strip()
 
@@ -1179,9 +1179,9 @@ async def _cockpit_humanize_sticker(api_key: str, sticker_text: str, v: Dict, ct
 
     client = AsyncOpenAI(api_key=api_key)
     _resp = await client.chat.completions.create(
-        model="gpt-4o",
+        model="gpt-6-luna",
         messages=[{"role": "system", "content": system_msg}, {"role": "user", "content": prompt}],
-        temperature=0.8, max_tokens=2000,
+        temperature=0.8, extra_body={"reasoning_effort": "none", "max_completion_tokens": 2000},
     )
     resp = _resp.choices[0].message.content.strip()
 
@@ -1276,7 +1276,7 @@ async def reprise_decode_vin(vin: str):
             api_key = os.environ.get("EMERGENT_LLM_KEY", "")
             if api_key:
                 chat = LlmChat(api_key=api_key, session_id=f"vin-trim-{vin[-6:]}", system_message="Tu es un expert en decodage VIN automobile. Reponds UNIQUEMENT avec le nom du trim exact, rien d'autre.")
-                chat.with_model("openai", "gpt-4o")
+                chat.with_model("openai", "gpt-6-luna")
                 prompt = f"VIN: {vin}\nMarque: {specs.get('make','')}\nModele: {specs.get('model','')}\nAnnee: {specs.get('year','')}\nTrims possibles (NHTSA): {trim_val}\nMoteur: {specs.get('engine_cylinders','')}cyl {specs.get('engine_displacement','')}L\nCarburant: {specs.get('fuel_type','')}\n\nQuel est le trim EXACT? Pour les vehicules au Canada, utilise les noms canadiens (ex: VW = Trendline/Comfortline/Highline au lieu de S/SE/SEL)."
                 ai_trim = await chat.send_message(UserMessage(text=prompt))
                 ai_trim = ai_trim.strip().strip('"').strip("'")
@@ -1302,7 +1302,7 @@ async def reprise_scan_vin_photo(file: UploadFile = File(...)):
     try:
         from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
         chat = LlmChat(api_key=api_key, session_id=f"vin-scan-{uuid.uuid4().hex[:8]}", system_message="Tu extrais le numero VIN (17 caracteres alphanumeriques, pas de I, O, Q) depuis des photos. Reponds UNIQUEMENT avec le VIN ou 'ERREUR' si illisible.")
-        chat.with_model("openai", "gpt-4o")
+        chat.with_model("openai", "gpt-6-luna")
         response = await chat.send_message(UserMessage(text="Lis le VIN sur cette image. Reponds UNIQUEMENT le VIN.", file_contents=[ImageContent(image_base64=b64)]))
         result = response.strip().upper().replace(" ", "").replace("-", "")
         if result.startswith("ERREUR"):

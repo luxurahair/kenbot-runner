@@ -16,7 +16,17 @@ except ImportError:
     def classify(v):
         return "default"
 
-DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+# gpt-4o, gpt-4o-mini et gpt-4.1 sont retires de l'API OpenAI le 14 janvier 2027 :
+# une variable OPENAI_MODEL restee sur l'un de ces noms prend le remplacant officiel.
+_DEMANDE = os.getenv("OPENAI_MODEL", "").strip()
+DEFAULT_MODEL = "gpt-6-luna" if not _DEMANDE or _DEMANDE.startswith(("gpt-4o", "gpt-4.1")) else _DEMANDE
+
+
+def _jetons(limite: int) -> dict:
+    """Limite de jetons au format du modele : gpt-6 veut l'effort `none` et max_completion_tokens."""
+    if DEFAULT_MODEL.startswith("gpt-6"):
+        return {"extra_body": {"reasoning_effort": "none", "max_completion_tokens": limite}}
+    return {"max_tokens": limite}
 
 _client: Optional[OpenAI] = None
 
@@ -322,7 +332,7 @@ def generate_ad_text(
                     "content": f"Génère une accroche vendeuse et UNIQUE pour ce {title}. Évite absolument les clichés listés.",
                 },
             ],
-            max_tokens=150,  # Augmenté de 90 à 150
+            **_jetons(150),  # Augmenté de 90 à 150
             temperature=0.9,  # Augmenté pour plus de variété
             top_p=0.95,
         )
@@ -439,7 +449,7 @@ Réécris SEULEMENT l'introduction (2-3 premières phrases) pour la rendre plus 
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_message},
             ],
-            max_tokens=300,
+            **_jetons(300),
             temperature=0.85,
         )
         
@@ -524,7 +534,7 @@ def generate_intro_only(vehicle: Dict[str, Any], max_chars: int = 250) -> str:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": f"Génère une intro accrocheuse pour ce {title}."},
             ],
-            max_tokens=120,
+            **_jetons(120),
             temperature=0.9,
         )
         
